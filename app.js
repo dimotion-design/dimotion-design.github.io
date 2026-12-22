@@ -21,7 +21,7 @@ function el(tag, props = {}, ...kids) { const n = Object.assign(document.createE
 const STEP = 9, more = $(".more");
 let shown = 0;
 function card(w, n, k) {
-  const m = el("span", { className: "m" }, el("img", { src: w.img, alt: "", loading: "lazy" }));
+  const m = el("span", { className: "m" }, el("img", { src: w.img, alt: "", loading: n < 2 ? "eager" : "lazy", decoding: "async", fetchPriority: n < 2 ? "high" : "auto" }));
   m.style.display = "block";
   if (w.loop && !calm) {
     const v = el("video", { src: w.loop, poster: w.img, muted: true, loop: true, playsInline: true, preload: "none" });
