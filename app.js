@@ -20,11 +20,27 @@ function el(tag, props = {}, ...kids) { const n = Object.assign(document.createE
 // Работ много: сначала показываем STEP самых сильных, остальные по кнопке «Показать ещё»
 const STEP = 9, more = $(".more");
 let shown = 0;
+// Картинки: AVIF (на ~40% легче) с запасным WebP; доскам и обложкам ещё и уменьшенные копии для телефона
+const VAR = [[/^img\/s-[^/]+\.webp$/, 640, 1280], [/^img\/w-[^/]+\.webp$/, 360, 540]];
+function picture(src, sizes, props = {}) {
+  const v = VAR.find(([re]) => re.test(src)), b = src.slice(0, -5);
+  const set = ext => v ? `${b}-${v[1]}.${ext} ${v[1]}w, ${b}.${ext} ${v[2]}w` : `${b}.${ext}`;
+  const img = el("img", { alt: "", ...props }), s = el("source", { type: "image/avif" });
+  if (v) { img.sizes = s.sizes = sizes; img.srcset = set("webp"); }
+  s.srcset = set("avif"); img.src = src;
+  return el("picture", {}, s, img);
+}
+// Экономия трафика или медленная сеть: превью видео не грузим сами, остаются обложки
+const slow = !!(navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || "")));
+
 function card(w, n, k) {
-  const m = el("span", { className: "m" }, el("img", { src: w.img, alt: "", loading: n < 2 ? "eager" : "lazy", decoding: "async", fetchPriority: n < 2 ? "high" : "auto" }));
+  const pic = picture(w.img, w.fit === "h" ? "(max-width: 820px) 100vw, 46vw" : "(max-width: 820px) 50vw, 380px", { loading: n < 2 ? "eager" : "lazy", decoding: "async", fetchPriority: n < 2 ? "high" : "auto" });
+  const m = el("span", { className: "m" }, pic);
   m.style.display = "block";
-  if (w.loop && !calm) {
-    const v = el("video", { src: w.loop, poster: w.img, muted: true, loop: true, playsInline: true, preload: "none" });
+  if (w.loop && !calm && !slow) {
+    // обложка для видео — та же картинка, что уже загружена в карточке (без второго скачивания)
+    const v = el("video", { src: w.loop, muted: true, loop: true, playsInline: true, preload: "none" }), im = $("img", pic);
+    const pos = () => { v.poster = im.currentSrc || im.src; }; im.complete ? pos() : im.addEventListener("load", pos, { once: true });
     v.setAttribute("muted", "");
     m.append(v); seen.observe(v);
   }
@@ -210,7 +226,7 @@ function open(n) {
   const w = items[pos];
   stage.replaceChildren(w.video
     ? el("video", { src: w.video, poster: w.img, controls: true, autoplay: true, loop: true, playsInline: true })
-    : el("img", { src: w.full || w.img, alt: w.name + ". " + w.type }));
+    : picture(w.full || w.img, "100vw", { alt: w.name + ". " + w.type }));
   const big = $("video", stage);
   if (big) { big.volume = 0; big.play().catch(() => {}); setTimeout(() => big.isConnected && fade(big, .85, 900), vol ? 460 : 160); }
   $(".cap").replaceChildren(el("b", { textContent: w.name }), w.type);
@@ -267,8 +283,10 @@ function pose(t) {
   k = want ? Math.min(1, k + d) : Math.max(0, k - d); paint();
   going = k === want ? 0 : requestAnimationFrame(pose);
 }
-const face = on => { want = on ? 1 : 0; if (!going) { t1 = performance.now(); going = requestAnimationFrame(pose); } };
-after(() => PARTS.forEach(p => p.im.src = p.src));
+const parts = () => PARTS.forEach(p => p.im.src || (p.im.src = p.src));
+const face = on => { if (on) parts(); want = on ? 1 : 0; if (!going) { t1 = performance.now(); going = requestAnimationFrame(pose); } };
+// кадры жеста не нужны сразу: грузим, когда страница загружена и браузер свободен, или сразу при наведении
+after(() => slow || setTimeout(parts, 3000));
 body.onload = paint; if (body.complete) paint();
 const hit = $(".hit");
 const greet = () => { face(true); if (!calm) person.classList.add("shine"); };
@@ -529,3 +547,6 @@ up.addEventListener("click", () => {
 const top_ = $(".top"), stick = () => top_.classList.toggle("on", scrollY > 24);
 addEventListener("scroll", stick, { passive: true }); stick();
 show(0);
+
+// Повторные заходы: картинки и шрифты из кэша браузера, страница и код всегда свежие (sw.js)
+if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
