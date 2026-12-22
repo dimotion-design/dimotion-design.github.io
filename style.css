@@ -165,6 +165,19 @@ h1 .last{font-size:1.34em;line-height:1.12;margin-left:-.15em;padding-left:.12em
 dt{font-weight:300;letter-spacing:-.02em}
 dd{color:var(--soft);margin:0;max-width:54ch}
 .services dt{font-size:clamp(26px,3vw,42px);line-height:1.15}
+.services dt .price{display:block;margin-top:10px;font:600 clamp(17px,1.4vw,20px)/1.3 Manrope,sans-serif;color:var(--gold);letter-spacing:.01em}
+.cost{display:flex;align-items:center;justify-content:space-between;gap:28px 48px;margin-top:40px;flex-wrap:wrap}.cost-t{max-width:64ch}.cost p{color:var(--soft);margin:0}.cost p+p{margin-top:12px}.cost p b{color:var(--ink);font-weight:600}
+.cost-a,.side-a{display:flex;flex-wrap:wrap;gap:12px}
+.dl{position:relative;display:inline-block}.dl summary{list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none}.dl summary::-webkit-details-marker{display:none}
+.dl summary:after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:-4px 0 0 14px;transition:transform .2s,margin .2s}
+.dl[open] summary:after{transform:rotate(-135deg);margin-top:4px}
+.dl-menu{position:absolute;z-index:40;top:calc(100% + 10px);left:0;min-width:290px;padding:8px;background:#141216;border:1px solid #6B5228;border-radius:14px;box-shadow:0 22px 60px rgba(0,0,0,.65);animation:dlin .2s cubic-bezier(.2,.7,.2,1)}
+.dl.rise .dl-menu{top:auto;bottom:calc(100% + 10px);animation-name:dlup}
+.dl-menu p{font-size:13px;color:var(--soft);padding:8px 12px 6px;margin:0}
+.dl-menu a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:16px;line-height:1.3}
+.dl-menu a small{font-size:12px;color:var(--gold);border:1px solid #6B5228;border-radius:6px;padding:2px 7px}
+.dl-menu a:hover,.dl-menu a:focus-visible{background:rgba(241,207,142,.1);color:var(--gold);outline:none}
+@keyframes dlin{from{opacity:0;transform:translateY(-6px)}}@keyframes dlup{from{opacity:0;transform:translateY(6px)}}
 
 /* Логотипы клиентов бегущей строкой: размер в em, шаг между ними одинаковый */
 .brands{padding:0;margin-bottom:clamp(116px,15vw,250px);overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
@@ -250,6 +263,7 @@ dd{color:var(--soft);margin:0;max-width:54ch}
 }
 @media(max-width:600px){
  .run{font-size:7.4px}
+ .cost-a,.side-a,.dl,.dl summary{width:100%}.cost-a .btn{width:100%}.dl-menu{left:0;right:0;min-width:0}
  .pts{grid-template-columns:1fr}.pts li{padding:15px 0 17px}.pts span{max-width:none}.chips span{padding:0 14px}.insta .actions .btn{width:100%}.side .btn{width:100%}
  .why{grid-template-columns:1fr;gap:14px}
  .why-card{display:grid;grid-template-columns:48px 1fr;column-gap:20px;padding:24px 22px}

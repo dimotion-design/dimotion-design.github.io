@@ -280,6 +280,12 @@ hit.addEventListener("pointerdown", e => touch = e.pointerType !== "mouse");
 hit.addEventListener("click", () => { if (!touch) return; greet(); clearTimeout(rest); rest = setTimeout(() => face(false), 2200); });
 $(".beam").addEventListener("animationend", () => person.classList.remove("shine"));
 
+// Меню «Скачать бриф»: закрывается по клику мимо, по Esc и после выбора
+const dls = $$(".dl");
+document.addEventListener("click", e => dls.forEach(d => { if (d.open && !d.contains(e.target)) d.open = false; }));
+document.addEventListener("keydown", e => { if (e.key === "Escape") dls.forEach(d => { if (d.open) { d.open = false; $("summary", d).focus(); } }); });
+dls.forEach(d => { $$("a", d).forEach(a => a.addEventListener("click", () => setTimeout(() => d.open = false, 150))); d.addEventListener("toggle", () => { if (d.open) dls.forEach(o => o !== d && (o.open = false)); }); });
+
 // До и после
 $$(".cmp").forEach(c => {
   const r = $("input", c), put = () => c.style.setProperty("--p", r.value + "%");
@@ -408,7 +414,7 @@ if (!calm) {
   // pointerup вместо click: Safari на iPhone не шлёт click с пустого фона
   addEventListener("pointerdown", e => { px = e.clientX; py = e.clientY; pt = e.timeStamp; }, { passive: true });
   addEventListener("pointerup", e => {
-    if (e.button || Math.hypot(e.clientX - px, e.clientY - py) > 8 || e.timeStamp - pt > 500 || !e.target.closest || e.target.closest("a,button,input,label,textarea,dialog,.cmp,.intro,.hit")) return;
+    if (e.button || Math.hypot(e.clientX - px, e.clientY - py) > 8 || e.timeStamp - pt > 500 || !e.target.closest || e.target.closest("a,button,input,label,textarea,dialog,details,.cmp,.intro,.hit")) return;
     burst(e.clientX, e.clientY, !!e.target.closest(".ai"));
   }, { passive: true });
 }
